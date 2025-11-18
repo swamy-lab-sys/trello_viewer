@@ -1,0 +1,150 @@
+{% extends 'board/base.html' %}
+
+{% block title %}{{ ticket.title }} - Ticket Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Back Button -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="{% url 'board:tickets' %}" class="btn btn-secondary">
+                &larr; Back to Tickets
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticket Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">{{ ticket.title }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong>
+                                {% if ticket.status %}
+                                    <span class="badge status-badge status-{{ ticket.status.name|slugify }}">
+                                        {{ ticket.status.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">No Status</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Created:</strong> {{ ticket.created_date|date:"F d, Y H:i" }}</p>
+                            <p><strong>Updated:</strong> {{ ticket.updated_date|date:"F d, Y H:i" }}</p>
+                            {% if ticket.due_date %}
+                                <p><strong>Due Date:</strong> {{ ticket.due_date|date:"F d, Y" }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Members:</strong>
+                                {% for member in ticket.members.all %}
+                                    <span class="badge bg-primary">{{ member.name }}</span>
+                                {% empty %}
+                                    <span class="text-muted">Unassigned</span>
+                                {% endfor %}
+                            </p>
+                            {% if ticket.email %}
+                                <p><strong>Email:</strong> <a href="mailto:{{ ticket.email }}">{{ ticket.email }}</a></p>
+                            {% endif %}
+                            {% if ticket.team_name %}
+                                <p><strong>Team:</strong> {{ ticket.team_name }}</p>
+                            {% endif %}
+                            {% if ticket.client_name %}
+                                <p><strong>Client:</strong> {{ ticket.client_name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if ticket.url %}
+                        <hr>
+                        <a href="{{ ticket.url }}" target="_blank" class="btn btn-primary">
+                            View on Trello
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description -->
+    {% if ticket.description %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Description</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ ticket.description|linebreaksbr }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Comments -->
+    {% if ticket.comments.all %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Comments ({{ ticket.comments.count }})</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for comment in ticket.comments.all %}
+                            <div class="comment mb-3 p-3 border rounded">
+                                <div class="comment-header mb-2">
+                                    <strong>
+                                        {% if comment.author %}
+                                            {{ comment.author.name }}
+                                        {% else %}
+                                            Unknown
+                                        {% endif %}
+                                    </strong>
+                                    <span class="text-muted ms-2">{{ comment.created_date|date:"F d, Y H:i" }}</span>
+                                </div>
+                                <div class="comment-text">
+                                    {{ comment.text|linebreaksbr }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Attachments -->
+    {% if ticket.attachments.all %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Attachments ({{ ticket.attachments.count }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            {% for attachment in ticket.attachments.all %}
+                                <a href="{{ attachment.url }}" target="_blank" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ attachment.name }}</h6>
+                                        <small>{{ attachment.created_date|date:"M d, Y" }}</small>
+                                    </div>
+                                    {% if attachment.file_type %}
+                                        <small class="text-muted">Type: {{ attachment.file_type }}</small>
+                                    {% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

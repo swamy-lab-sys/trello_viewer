@@ -1,0 +1,687 @@
+{% extends 'board/base.html' %}
+
+{% block title %}Tickets - Engineering Requests{% endblock %}
+
+{% block extra_css %}
+<style>
+ /* Colorful gradient background */
+ body {
+ background: linear-gradient(135deg,
+ #667eea 0%,
+ #764ba2 25%,
+ #f093fb 50%,
+ #4facfe 75%,
+ #00f2fe 100%);
+ background-attachment: fixed;
+ min-height: 100vh;
+ }
+
+ /* Light overlay for better readability */
+ .content-overlay {
+ background: rgba(255, 255, 255, 0.95);
+ backdrop-filter: blur(10px);
+ }
+
+ 
+
+ .dark .content-overlay {
+ background: rgba(26, 32, 44, 0.95);
+ }
+
+ 
+ .dark .bg-white {
+ background-color: #2d3748;
+ }
+ .dark .text-gray-900 {
+ color: #e2e8f0;
+ }
+ .dark .text-gray-700 {
+ color: #cbd5e0;
+ }
+ .dark .text-gray-600 {
+ color: #a0aec0;
+ }
+ .dark .bg-gray-50 {
+ background-color: #374151;
+ }
+ .dark .border-gray-200 {
+ border-color: #4a5568;
+ }
+ .dark .border-gray-300 {
+ border-color: #4a5568;
+ }
+
+ /* Member color assignments - ensure unique */
+ .member-color-0 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+ .member-color-1 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+ .member-color-2 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+ .member-color-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+ .member-color-4 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+ .member-color-5 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+ .member-color-6 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+
+ /* Gradient buttons */
+ .btn-gradient-blue {
+ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ }
+ .btn-gradient-blue:hover {
+ background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+ }
+ .btn-gradient-purple {
+ background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+ }
+
+ /* Field color cards */
+ .field-card {
+ border-radius: 12px;
+ padding: 16px;
+ margin-bottom: 12px;
+ box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+ }
+ .field-card-blue { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); }
+ .field-card-green { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); }
+ .field-card-yellow { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
+ .field-card-pink { background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); }
+ .field-card-purple { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); }
+ .field-card-orange { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%); }
+ .field-card-red { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); }
+
+ .dark .field-card-blue { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); }
+ .dark .field-card-green { background: linear-gradient(135deg, #065f46 0%, #047857 100%); }
+ .dark .field-card-yellow { background: linear-gradient(135deg, #78350f 0%, #92400e 100%); }
+ .dark .field-card-pink { background: linear-gradient(135deg, #831843 0%, #9f1239 100%); }
+ .dark .field-card-purple { background: linear-gradient(135deg, #581c87 0%, #6b21a8 100%); }
+ .dark .field-card-orange { background: linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); }
+ .dark .field-card-red { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div x-data="{
+ 
+ selectedTicket: null,
+ showMoreMembers: {},
+ searchTimer: null,
+ autoSubmit() {
+ clearTimeout(this.searchTimer);
+ this.searchTimer = setTimeout(() => {
+ document.getElementById('filterForm').submit();
+ }, 500);
+ }
+ }"
+ 
+ class="min-h-screen transition-colors duration-300">
+
+<div class="content-overlay min-h-screen py-6">
+<div class="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
+
+ <!-- Dashboard Stats Cards (Clickable) -->
+ <div class="mb-6">
+ <div class="flex items-center justify-between mb-4">
+ <h2 class="text-2xl font-bold text-gray-900 flex items-center">
+ <i class="fas fa-chart-line text-blue-600 mr-3"></i>
+ Status Dashboard
+ </h2>
+ 
+ </div>
+ <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
+ <a href="?dashboard_status=todo" class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-clipboard-list text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.todo }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">To-Do</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=dev_in_progress" class="bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-code text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.dev_in_progress }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">Dev In Progress</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=dev_completed" class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-check-double text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.dev_completed }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">Dev Completed</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=qa_in_progress" class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-vial text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.qa_in_progress }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">QA In Progress</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=qa_completed" class="bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-check-circle text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.qa_completed }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">QA Completed</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=uat" class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-user-check text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.uat }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">UAT</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=prod_to_move" class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-rocket text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.prod_to_move }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">Prod to Move</p>
+ </div>
+ </a>
+ <a href="?dashboard_status=completed" class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-xl p-4 text-white transform hover:scale-105 transition-all duration-200 cursor-pointer">
+ <div class="flex flex-col">
+ <div class="flex items-center justify-between mb-2">
+ <i class="fas fa-flag-checkered text-2xl opacity-80"></i>
+ <span class="text-3xl font-bold">{{ dashboard_stats.completed }}</span>
+ </div>
+ <p class="text-sm font-medium opacity-90">Completed</p>
+ </div>
+ </a>
+ </div>
+ </div>
+
+ <!-- Filters Section (Always Visible) with Auto-Search -->
+ <div class="bg-white/90/90 backdrop-blur-sm rounded-xl shadow-xl p-6 mb-6">
+ <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+ <i class="fas fa-filter text-blue-600 mr-2"></i>
+ Search & Filters <span class="text-xs text-gray-500 ml-2">(Auto-search enabled)</span>
+ </h3>
+
+ <form method="get" action="{% url 'board:tickets' %}" id="filterForm">
+ <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+ <!-- Search with Auto-submit -->
+ <div class="lg:col-span-4">
+ <label class="block text-sm font-medium text-gray-700 mb-2">
+ <i class="fas fa-search text-gray-400 mr-1"></i>Search (auto-applies)
+ </label>
+ <input type="text" name="search" value="{{ form.search.value|default:'' }}"
+ @input="autoSubmit()"
+ placeholder="Start typing to search..."
+ class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+ </div>
+
+ <!-- Status with Auto-submit -->
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">
+ <i class="fas fa-tag text-gray-400 mr-1"></i>Status
+ </label>
+ <select name="status" @change="document.getElementById('filterForm').submit()"
+ class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+ <option value="">All Statuses</option>
+ {% for status in form.fields.status.queryset %}
+ <option value="{{ status.id }}" {% if form.status.value == status.id|stringformat:"s" %}selected{% endif %}>{{ status.name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+
+ <!-- Member with Auto-submit -->
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">
+ <i class="fas fa-user text-gray-400 mr-1"></i>Member
+ </label>
+ <select name="member" @change="document.getElementById('filterForm').submit()"
+ class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+ <option value="">All Members</option>
+ {% for member in form.fields.member.queryset %}
+ <option value="{{ member.id }}" {% if form.member.value == member.id|stringformat:"s" %}selected{% endif %}>{{ member.name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+
+ <!-- Date From -->
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">
+ <i class="fas fa-calendar text-gray-400 mr-1"></i>Created From
+ </label>
+ <input type="date" name="created_from" value="{{ form.created_from.value|default:'' }}"
+ @change="document.getElementById('filterForm').submit()"
+ class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+ </div>
+
+ <!-- Date To -->
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">
+ <i class="fas fa-calendar-check text-gray-400 mr-1"></i>Created To
+ </label>
+ <input type="date" name="created_to" value="{{ form.created_to.value|default:'' }}"
+ @change="document.getElementById('filterForm').submit()"
+ class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+ </div>
+ </div>
+
+ <div class="flex gap-3 mt-4">
+ <a href="{% url 'board:tickets' %}" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-medium py-2 px-6 rounded-lg transition duration-200 shadow-lg">
+ <i class="fas fa-redo mr-2"></i>Reset All Filters
+ </a>
+ </div>
+ </form>
+ </div>
+
+ <!-- Tickets Table (Removed Client Column, Latest First) -->
+ <div class="bg-white/90/90 backdrop-blur-sm rounded-xl shadow-xl overflow-hidden">
+ <div class="px-6 py-4 border-b border-gray-200">
+ <h3 class="text-xl font-bold text-gray-900">
+ All Tickets <span class="text-gray-500 font-normal text-base">({{ total_tickets }} total - Latest First)</span>
+ </h3>
+ </div>
+
+ {% if tickets %}
+ <div class="overflow-x-auto">
+ <table class="min-w-full divide-y divide-gray-200">
+ <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+ <tr>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">S.No</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Ticket ID</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Title</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Members</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Status</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Created Date</th>
+ <th class="px-4 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">Actions</th>
+ </tr>
+ </thead>
+ <tbody class="bg-white divide-y divide-gray-200">
+ {% for ticket in tickets %}
+ <tr class="hover:bg-blue-50:bg-gray-700 transition-colors">
+ <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
+ {{ forloop.counter|add:tickets.start_index|add:"-1" }}
+ </td>
+ <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
+ #{{ ticket.id }}
+ </td>
+ <td class="px-4 py-4 text-sm text-gray-900 max-w-md">
+ <div class="font-medium truncate">{{ ticket.title }}</div>
+ </td>
+ <td class="px-4 py-4 text-sm">
+ <div class="flex flex-wrap gap-1">
+ {% with members_list=ticket.members.all|slice:":7" %}
+ {% for member in members_list %}
+ {% if forloop.counter <= 2 %}
+ <span class="member-color-{{ forloop.counter0 }} text-white text-xs font-semibold px-2 py-1 rounded-full shadow-sm">
+ {{ member.name|truncatechars:15 }}
+ </span>
+ {% elif forloop.counter == 3 and ticket.members.count > 2 %}
+ <button @click.stop="showMoreMembers[{{ ticket.id }}] = !showMoreMembers[{{ ticket.id }}]"
+ class="text-xs bg-gradient-to-r from-gray-200 to-gray-300 text-gray-700 px-2 py-1 rounded-full hover:from-gray-300 hover:to-gray-400:from-gray-500:to-gray-400 shadow-sm">
+ +{{ ticket.members.count|add:"-2" }} more
+ </button>
+ {% endif %}
+ {% empty %}
+ <span class="text-gray-500 text-xs">Unassigned</span>
+ {% endfor %}
+ {% endwith %}
+ </div>
+ <!-- Show More Members Popup (No Duplicates) -->
+ {% if ticket.members.count > 2 %}
+ <div x-show="showMoreMembers[{{ ticket.id }}]" x-cloak
+ @click.away="showMoreMembers[{{ ticket.id }}] = false"
+ class="mt-2 p-3 bg-gradient-to-br from-white to-gray-50 rounded-lg shadow-lg border border-gray-200">
+ <div class="flex flex-wrap gap-2">
+ {% for member in ticket.members.all %}
+ <span class="member-color-{{ forloop.counter0 }} text-white text-xs font-semibold px-2 py-1 rounded-full shadow-sm">
+ {{ member.name }}
+ </span>
+ {% endfor %}
+ </div>
+ </div>
+ {% endif %}
+ </td>
+ <td class="px-4 py-4 whitespace-nowrap">
+ {% if ticket.status %}
+ <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-md
+ {% if 'To-Do' in ticket.status.name %}bg-gradient-to-r from-blue-400 to-blue-600 text-white
+ {% elif 'Development' in ticket.status.name and 'Completed' in ticket.status.name %}bg-gradient-to-r from-purple-400 to-purple-600 text-white
+ {% elif 'Development' in ticket.status.name %}bg-gradient-to-r from-yellow-400 to-yellow-600 text-white
+ {% elif 'QA' in ticket.status.name and 'Completed' in ticket.status.name %}bg-gradient-to-r from-teal-400 to-teal-600 text-white
+ {% elif 'QA' in ticket.status.name %}bg-gradient-to-r from-orange-400 to-orange-600 text-white
+ {% elif 'UAT' in ticket.status.name %}bg-gradient-to-r from-indigo-400 to-indigo-600 text-white
+ {% elif 'Production' in ticket.status.name %}bg-gradient-to-r from-pink-400 to-pink-600 text-white
+ {% elif 'Completed' in ticket.status.name or 'Closed' in ticket.status.name %}bg-gradient-to-r from-green-400 to-green-600 text-white
+ {% else %}bg-gradient-to-r from-gray-400 to-gray-600 text-white{% endif %}">
+ {{ ticket.status.name }}
+ </span>
+ {% endif %}
+ </td>
+ <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-600">
+ <div class="flex items-center">
+ <i class="fas fa-clock text-gray-400 mr-2"></i>
+ {{ ticket.created_date|date:"M d, Y H:i" }}
+ </div>
+ </td>
+ <td class="px-4 py-4 whitespace-nowrap text-sm">
+ <div class="flex gap-2">
+ <button @click="selectedTicket = {{ ticket.id }}"
+ class="btn-gradient-blue text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-lg hover:shadow-xl transition transform hover:scale-105">
+ <i class="fas fa-eye mr-1"></i>View
+ </button>
+ {% if ticket.url %}
+ <a href="{{ ticket.url }}" target="_blank"
+ class="btn-gradient-purple text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-lg hover:shadow-xl transition transform hover:scale-105">
+ <i class="fab fa-trello mr-1"></i>Trello
+ </a>
+ {% endif %}
+ </div>
+ </td>
+ </tr>
+
+ <!-- Enhanced Modal with Parsed Description Fields -->
+ {% with parsed=ticket.parse_structured_description %}
+ <div x-show="selectedTicket === {{ ticket.id }}"
+ x-cloak
+ @click.self="selectedTicket = null"
+ class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+ style="display: none;">
+ <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[95vh] overflow-y-auto transform transition-all"
+ @click.stop>
+ <!-- Colorful Gradient Header -->
+ <div class="sticky top-0 bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 px-8 py-6 flex items-center justify-between rounded-t-2xl shadow-lg z-10">
+ <div>
+ <h3 class="text-3xl font-bold text-white mb-1">Ticket #{{ ticket.id }}</h3>
+ <p class="text-purple-100 text-sm flex items-center">
+ <i class="fas fa-calendar-alt mr-2"></i>
+ Created {{ ticket.created_date|date:"F d, Y H:i" }}
+ </p>
+ </div>
+ <button @click="selectedTicket = null" class="text-white hover:text-gray-200 bg-white/20 hover:bg-white/30 rounded-full p-3 transition transform hover:scale-110">
+ <i class="fas fa-times text-2xl"></i>
+ </button>
+ </div>
+
+ <!-- Modal Body -->
+ <div class="p-8">
+ <!-- Title -->
+ <h4 class="text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2 border-gradient-to-r from-blue-500 to-purple-500">
+ {{ ticket.title }}
+ </h4>
+
+ <!-- Parsed Description Fields in Colorful Cards -->
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+ <!-- Timestamp -->
+ {% if parsed.timestamp %}
+ <div class="field-card field-card-blue">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-clock text-blue-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Timestamp</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.timestamp }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Email -->
+ {% if parsed.email %}
+ <div class="field-card field-card-green">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-envelope text-green-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Email Address</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.email }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Team Name -->
+ {% if parsed.team_name %}
+ <div class="field-card field-card-purple">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-users text-purple-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Team Name</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.team_name }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Client Name -->
+ {% if parsed.client_name %}
+ <div class="field-card field-card-pink">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-building text-pink-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Client Name</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.client_name }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Type of Request -->
+ {% if parsed.type_of_request %}
+ <div class="field-card field-card-yellow">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-tag text-yellow-700 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Type of Request</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.type_of_request }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Severity -->
+ {% if parsed.severity %}
+ <div class="field-card field-card-red">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-exclamation-triangle text-red-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Severity</span>
+ </div>
+ <p class="text-gray-800 font-bold pl-8">{{ parsed.severity }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Request Title (if different) -->
+ {% if parsed.title %}
+ <div class="field-card field-card-blue col-span-2">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-heading text-blue-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Request Title</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.title }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Approved By -->
+ {% if parsed.approved_by %}
+ <div class="field-card field-card-green">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-user-check text-green-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Approved By</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.approved_by }}</p>
+ </div>
+ {% endif %}
+
+ <!-- Request Date -->
+ {% if parsed.request_date %}
+ <div class="field-card field-card-orange">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-calendar-day text-orange-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Request Date</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.request_date }}</p>
+ </div>
+ {% endif %}
+ </div>
+
+ <!-- Main Description (Only Description Content) -->
+ {% if parsed.description %}
+ <div class="mb-6">
+ <div class="field-card field-card-purple">
+ <div class="flex items-center mb-3">
+ <i class="fas fa-file-alt text-purple-600 text-2xl mr-3"></i>
+ <span class="font-bold text-lg uppercase tracking-wide">Description</span>
+ </div>
+ <div class="bg-white/50/30 rounded-lg p-4 border-l-4 border-purple-500">
+ <p class="text-gray-800 whitespace-pre-wrap leading-relaxed font-medium">{{ parsed.description }}</p>
+ </div>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Steps -->
+ {% if parsed.steps %}
+ <div class="mb-6">
+ <div class="field-card field-card-blue">
+ <div class="flex items-center mb-3">
+ <i class="fas fa-list-ol text-blue-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Steps to Reproduce</span>
+ </div>
+ <p class="text-gray-800 font-medium pl-8">{{ parsed.steps }}</p>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Requirement Document -->
+ {% if parsed.requirement %}
+ <div class="mb-6">
+ <div class="field-card field-card-green">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-link text-green-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Requirement Document</span>
+ </div>
+ <a href="{{ parsed.requirement }}" target="_blank" class="text-blue-600 hover:underline font-medium pl-8 break-all">
+ {{ parsed.requirement }}
+ </a>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Status and Members -->
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+ <!-- Current Status -->
+ <div class="field-card field-card-blue">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-traffic-light text-blue-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Current Status</span>
+ </div>
+ {% if ticket.status %}
+ <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold shadow-lg ml-8
+ {% if 'To-Do' in ticket.status.name %}bg-gradient-to-r from-blue-500 to-blue-600 text-white
+ {% elif 'Development' in ticket.status.name and 'Completed' in ticket.status.name %}bg-gradient-to-r from-purple-500 to-purple-600 text-white
+ {% elif 'Development' in ticket.status.name %}bg-gradient-to-r from-yellow-400 to-yellow-500 text-white
+ {% elif 'QA' in ticket.status.name and 'Completed' in ticket.status.name %}bg-gradient-to-r from-teal-500 to-teal-600 text-white
+ {% elif 'QA' in ticket.status.name %}bg-gradient-to-r from-orange-500 to-orange-600 text-white
+ {% elif 'Completed' in ticket.status.name %}bg-gradient-to-r from-green-500 to-green-600 text-white
+ {% else %}bg-gradient-to-r from-gray-500 to-gray-600 text-white{% endif %}">
+ <i class="fas fa-circle text-xs mr-2 animate-pulse"></i>
+ {{ ticket.status.name }}
+ </span>
+ {% endif %}
+ </div>
+
+ <!-- Assigned Members -->
+ <div class="field-card field-card-purple">
+ <div class="flex items-center mb-2">
+ <i class="fas fa-users text-purple-600 text-xl mr-3"></i>
+ <span class="font-bold text-sm uppercase tracking-wide">Assigned Members</span>
+ </div>
+ <div class="flex flex-wrap gap-2 pl-8">
+ {% for member in ticket.members.all %}
+ <span class="member-color-{{ forloop.counter0 }} text-white text-sm font-bold px-3 py-1.5 rounded-lg shadow-md">
+ <i class="fas fa-user mr-1"></i>{{ member.name }}
+ </span>
+ {% empty %}
+ <span class="text-gray-500">Unassigned</span>
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+
+ <!-- Action Buttons -->
+ <div class="flex gap-4 pt-6 border-t-2 border-gray-200">
+ {% if ticket.url %}
+ <a href="{{ ticket.url }}" target="_blank"
+ class="flex-1 btn-gradient-purple text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-200 flex items-center justify-center transform hover:scale-105">
+ <i class="fab fa-trello text-2xl mr-3"></i>
+ Open in Trello
+ </a>
+ {% endif %}
+ <button @click="selectedTicket = null"
+ class="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-200 flex items-center justify-center transform hover:scale-105">
+ <i class="fas fa-times text-2xl mr-3"></i>
+ Close
+ </button>
+ </div>
+ </div>
+ </div>
+ </div>
+ {% endwith %}
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+
+ <!-- Pagination -->
+ {% if tickets.has_other_pages %}
+ <div class="px-6 py-4 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+ <nav class="flex items-center justify-between">
+ <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+ <div>
+ <p class="text-sm text-gray-700 font-medium">
+ Showing <span class="font-bold text-blue-600">{{ tickets.start_index }}</span> to <span class="font-bold text-blue-600">{{ tickets.end_index }}</span> of <span class="font-bold text-blue-600">{{ total_tickets }}</span> results
+ </p>
+ </div>
+ <div>
+ <nav class="relative z-0 inline-flex rounded-lg shadow-sm -space-x-px">
+ {% if tickets.has_previous %}
+ <a href="?page=1" class="relative inline-flex items-center px-3 py-2 rounded-l-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-blue-50:bg-gray-600 transition">
+ <i class="fas fa-angle-double-left"></i>
+ </a>
+ <a href="?page={{ tickets.previous_page_number }}" class="relative inline-flex items-center px-3 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-blue-50:bg-gray-600 transition">
+ <i class="fas fa-angle-left"></i>
+ </a>
+ {% endif %}
+
+ {% for num in tickets.paginator.page_range %}
+ {% if tickets.number == num %}
+ <span class="relative inline-flex items-center px-4 py-2 border border-blue-500 bg-gradient-to-r from-blue-500 to-blue-600 text-sm font-bold text-white shadow-lg">{{ num }}</span>
+ {% elif num > tickets.number|add:'-3' and num < tickets.number|add:'3' %}
+ <a href="?page={{ num }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-blue-50:bg-gray-600 transition">{{ num }}</a>
+ {% endif %}
+ {% endfor %}
+
+ {% if tickets.has_next %}
+ <a href="?page={{ tickets.next_page_number }}" class="relative inline-flex items-center px-3 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-blue-50:bg-gray-600 transition">
+ <i class="fas fa-angle-right"></i>
+ </a>
+ <a href="?page={{ tickets.paginator.num_pages }}" class="relative inline-flex items-center px-3 py-2 rounded-r-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-blue-50:bg-gray-600 transition">
+ <i class="fas fa-angle-double-right"></i>
+ </a>
+ {% endif %}
+ </nav>
+ </div>
+ </div>
+ </nav>
+ </div>
+ {% endif %}
+
+ {% else %}
+ <!-- Empty State -->
+ <div class="text-center py-16 px-6 bg-gradient-to-br from-blue-50 to-purple-50">
+ <i class="fas fa-inbox text-gray-400 text-7xl mb-6"></i>
+ <h3 class="text-2xl font-bold text-gray-900 mb-3">No tickets found</h3>
+ <p class="text-gray-600 mb-6 text-lg">Try adjusting your filters or import new data</p>
+ <a href="{% url 'board:upload' %}" class="btn-gradient-blue text-white font-bold py-3 px-8 rounded-xl shadow-xl hover:shadow-2xl transition inline-flex items-center transform hover:scale-105">
+ <i class="fas fa-upload text-xl mr-3"></i>
+ Upload Trello JSON
+ </a>
+ </div>
+ {% endif %}
+ </div>
+
+</div>
+</div>
+</div>
+{% endblock %}

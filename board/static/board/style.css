@@ -1,0 +1,192 @@
+/* Custom styles for Trello Ticket Viewer */
+
+:root {
+    --trello-blue: #0079bf;
+    --trello-green: #61bd4f;
+    --trello-yellow: #f2d600;
+    --trello-orange: #ff9f1a;
+    --trello-red: #eb5a46;
+    --trello-purple: #c377e0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f4f5f7;
+    min-height: 100vh;
+}
+
+/* Sticky filter section */
+.filter-section {
+    z-index: 1000;
+    top: 0;
+}
+
+/* Ticket row hover */
+.ticket-row {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.ticket-row:hover {
+    background-color: #f8f9fa !important;
+}
+
+/* Description row */
+.description-row {
+    background-color: #f8f9fa;
+}
+
+.description-text {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Status badges with colors */
+.status-badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.65em;
+    font-weight: 600;
+}
+
+.status-backlog {
+    background-color: #6c757d !important;
+}
+
+.status-to-do {
+    background-color: var(--trello-blue) !important;
+}
+
+.status-information-required {
+    background-color: var(--trello-orange) !important;
+}
+
+.status-development-in-progress {
+    background-color: var(--trello-yellow) !important;
+    color: #172b4d !important;
+}
+
+.status-help-required {
+    background-color: var(--trello-red) !important;
+}
+
+.status-in-review {
+    background-color: var(--trello-purple) !important;
+}
+
+.status-done,
+.status-completed {
+    background-color: var(--trello-green) !important;
+}
+
+/* Member badges */
+.member-badge {
+    margin-right: 0.25rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+}
+
+/* Table styling */
+.table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* Pagination */
+.pagination {
+    margin-top: 2rem;
+}
+
+.page-link {
+    color: var(--trello-blue);
+}
+
+.page-item.active .page-link {
+    background-color: var(--trello-blue);
+    border-color: var(--trello-blue);
+}
+
+/* Card styling */
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+}
+
+.card:hover {
+    box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+}
+
+/* Form styling */
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #495057;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--trello-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 121, 191, 0.25);
+}
+
+/* Button styling */
+.btn-primary {
+    background-color: var(--trello-blue);
+    border-color: var(--trello-blue);
+}
+
+.btn-primary:hover {
+    background-color: #026aa7;
+    border-color: #026aa7;
+}
+
+/* Comment styling */
+.comment {
+    background-color: #fafbfc;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .member-badge,
+    .status-badge {
+        font-size: 0.7rem;
+    }
+
+    .filter-section .col-md-3,
+    .filter-section .col-md-2 {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+}
+
+/* Alert customization */
+.alert {
+    border-radius: 0.5rem;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-size: 1.25rem;
+}
+
+/* Loading state */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}

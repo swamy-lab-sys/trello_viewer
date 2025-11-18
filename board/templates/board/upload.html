@@ -1,0 +1,143 @@
+{% extends 'board/base.html' %}
+
+{% block title %}Upload Trello JSON - Engineering Requests{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+            <i class="fas fa-upload text-blue-600 text-2xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Upload Trello JSON</h1>
+        <p class="text-gray-600">Update your tickets by uploading a new Trello board export</p>
+    </div>
+
+    <!-- Current Stats -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <i class="fas fa-chart-bar text-blue-600 mr-2"></i>
+            Current Database Stats
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-blue-600 font-medium">Tickets</p>
+                        <p class="text-2xl font-bold text-blue-900">{{ total_tickets }}</p>
+                    </div>
+                    <i class="fas fa-ticket-alt text-blue-400 text-3xl"></i>
+                </div>
+            </div>
+            <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-green-600 font-medium">Members</p>
+                        <p class="text-2xl font-bold text-green-900">{{ total_members }}</p>
+                    </div>
+                    <i class="fas fa-users text-green-400 text-3xl"></i>
+                </div>
+            </div>
+            <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-purple-600 font-medium">Statuses</p>
+                        <p class="text-2xl font-bold text-purple-900">{{ total_statuses }}</p>
+                    </div>
+                    <i class="fas fa-list-check text-purple-400 text-3xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- File Upload -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-file-code mr-2 text-blue-600"></i>{{ form.json_file.label }}
+                </label>
+                {{ form.json_file }}
+                {% if form.json_file.help_text %}
+                    <p class="mt-2 text-sm text-gray-500">{{ form.json_file.help_text }}</p>
+                {% endif %}
+                {% if form.json_file.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.json_file.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Clear Data Checkbox -->
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    {{ form.clear_existing_data }}
+                </div>
+                <div class="ml-3">
+                    <label for="{{ form.clear_existing_data.id_for_label }}" class="font-medium text-gray-700 text-sm">
+                        {{ form.clear_existing_data.label }}
+                    </label>
+                    {% if form.clear_existing_data.help_text %}
+                        <p class="text-sm text-gray-500">{{ form.clear_existing_data.help_text }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Warning -->
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-yellow-700">
+                            <strong>Important:</strong> If "Clear existing data" is checked, all current tickets will be removed before importing the new data.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i>
+                    Upload & Import
+                </button>
+                <a href="{% url 'board:tickets' %}" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-times mr-2"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Instructions -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <i class="fas fa-info-circle text-blue-600 mr-2"></i>
+            How to Export from Trello
+        </h3>
+        <ol class="space-y-3 text-sm text-gray-700">
+            <li class="flex items-start">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center mr-3 text-xs font-bold">1</span>
+                <span>Open your <strong>"Engineering Requests"</strong> board in Trello</span>
+            </li>
+            <li class="flex items-start">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center mr-3 text-xs font-bold">2</span>
+                <span>Click <strong>"Show Menu"</strong> (top right corner)</span>
+            </li>
+            <li class="flex items-start">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center mr-3 text-xs font-bold">3</span>
+                <span>Click <strong>"More"</strong> → <strong>"Print and Export"</strong> → <strong>"Export as JSON"</strong></span>
+            </li>
+            <li class="flex items-start">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center mr-3 text-xs font-bold">4</span>
+                <span>Save the JSON file and upload it here</span>
+            </li>
+        </ol>
+    </div>
+
+</div>
+{% endblock %}
